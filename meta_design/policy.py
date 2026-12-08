@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from enum import Enum
 from math import isfinite
+from diagnosis import Diagnosis
 
 class Action(str, Enum):
     SEARCH = "search"
@@ -21,6 +22,7 @@ class Evidence:
     solver_ok: bool
     model_applicable: bool
     proxy_mismatch: bool = False
+    diagnosis: Diagnosis = Diagnosis.UNKNOWN
 
 @dataclass(frozen=True)
 class Proposal:
@@ -53,6 +55,8 @@ def decide(e: Evidence, proposals: list[Proposal], remaining: float) -> Decision
     else:
         allowed = {Action.SEARCH, Action.DIAGNOSE_MODEL, Action.REFORMULATE,
                    Action.OBSERVE, Action.DIAGNOSE_SOLVER}
+    if e.diagnosis != Diagnosis.FORMULATION:
+        allowed.discard(Action.REFORMULATE)
     valid = [p for p in proposals if p.authorized and p.action in allowed
              and p.evidence_id.strip() and isfinite(p.expected_gain)
              and isfinite(p.cost) and 0 < p.cost <= remaining
