@@ -1,4 +1,5 @@
 import unittest
+from diagnosis import Diagnosis
 from loop import State, Review, run
 from policy import Action, Evidence, Proposal
 
@@ -7,7 +8,8 @@ from policy import Action, Evidence, Proposal
 def verify(s):
     x = int(s.candidate_id)
     return Review(s, Evidence(x >= 2, True, True, True, True, True,
-                              proxy_mismatch=s.problem_id == 'p0' and x == 1), ('obs',))
+                              proxy_mismatch=s.problem_id == 'p0' and x == 1,
+                              diagnosis=Diagnosis.FORMULATION if s.problem_id == 'p0' and x == 1 else Diagnosis.UNKNOWN), ('obs',))
 
 def plan(s, r, remaining):
     if r.evidence.proxy_mismatch:
