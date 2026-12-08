@@ -5,6 +5,7 @@ from math import sin, cos, sqrt
 from random import Random
 from collections import defaultdict
 from policy import Action, Evidence, Proposal, decide
+from diagnosis import Diagnosis
 
 BUDGET = 60
 DIMS = (8, 32, 128, 256)
@@ -58,8 +59,9 @@ def trial(n, seed, case, strategy):
         editable = not edits
         reframe = editable and ((strategy=='periodic' and searches>=8) or
                                 (strategy=='evidence' and trigger))
-        # Scripted gain ranking and scripted repair (not autonomous discovery).
-        e = Evidence(ok, True, hard, True, True, True)
+        # Historical heuristic baseline: intentionally supplies scripted diagnosis.
+        e = Evidence(ok, True, hard, True, True, True,
+                     diagnosis=Diagnosis.FORMULATION if reframe else Diagnosis.UNKNOWN)
         proposals = [Proposal(Action.SEARCH, 3, 1, 'current', True)]
         if reframe:
             proposals.append(Proposal(Action.REFORMULATE, 6, 2, 'current', True))
