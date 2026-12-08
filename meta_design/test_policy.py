@@ -1,4 +1,5 @@
 import unittest
+from diagnosis import Diagnosis
 from policy import Action, Evidence, Proposal, decide, improvement_ratio
 
 class PolicyTests(unittest.TestCase):
@@ -23,7 +24,7 @@ class PolicyTests(unittest.TestCase):
                                         [], 1).action, Action.UNRESOLVED)
 
     def test_reframe_when_value_higher(self):
-        self.assertEqual(decide(self.evidence(proxy_mismatch=True),
+        self.assertEqual(decide(self.evidence(proxy_mismatch=True, diagnosis=Diagnosis.FORMULATION),
             [self.p(Action.SEARCH, 2), self.p(Action.REFORMULATE, 5)], 2).action,
             Action.REFORMULATE)
 
